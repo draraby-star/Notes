@@ -2,221 +2,268 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f4f5f9" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0c0e13" media="(prefers-color-scheme: dark)">
 <title>دردشة · نوتس بصوتك</title>
-<meta name="claude:search" content="تطبيق نوتس صوتية: تسجل بصوتك بالعامية المصرية مع كلمات إنجليزي، والتطبيق يفرّغ الكلام وينضّفه ويحفظه كنوت فيها عنوان وملخص ومهام. فيه قاموس شخصي للمصطلحات، تصنيف تلقائي، وبحث عادي وبحث بالمعنى. شبه مسجّل صوت جيب مع دفتر ملاحظات.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600&family=Readex+Pro:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* VOICE: friendly pocket tool, Egyptian, quick.
-   IDEA: a pocket voice recorder clipped to a notebook.
-   PICTURE: the recorder itself — a big cobalt panel with the mic button and live transcript.
-   COLOUR and TYPE: white ground, cobalt #1f3cff dominant, coral #ff5a3c accent; Readex Pro titles, IBM Plex Sans Arabic body.
-   LAYOUT: recorder first, notes list beside it on wide screens, stacked on phones. */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b0e1c);--ink:light-dark(#11142a,#eef0ff);--mute:light-dark(#5b6080,#a3a8c8);--line:light-dark(#e3e6f2,#232845);--card:light-dark(#f5f6fc,#141935);--co:#1f3cff;--co2:light-dark(#1730d6,#2b47ff);--acc:#ff5a3c;--ok:#16a06a}
+/* VOICE: calm, modern mobile app — fast to scan, one thing at a time.
+   IDEA: a notes app where the microphone is the front door (floating record button).
+   PICTURE: the notes feed itself, grouped by day, with category › sub breadcrumbs.
+   COLOUR and TYPE: soft grey ground, white surfaces, one blue accent, red only while recording; IBM Plex Sans Arabic.
+   LAYOUT: sticky header + search, category chips, sub chips, feed; bottom sheets for recording, note, settings. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f5f9,#0c0e13);--sf:light-dark(#ffffff,#161920);--sf2:light-dark(#eef0f5,#1e222b);
+--ink:light-dark(#11131c,#eceef5);--mute:light-dark(#6a6f82,#959bb0);--line:light-dark(#e6e8ef,#262a35);
+--pri:light-dark(#3b5bfd,#6d86ff);--pri-s:light-dark(#eaeeff,#1d2444);--on-pri:#fff;--rec:#ff4757;--ok:#12b886;
+--sh:0 1px 2px rgb(16 20 40/.05),0 6px 20px rgb(16 20 40/.06);--r:20px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans Arabic",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Readex Pro","IBM Plex Sans Arabic",sans-serif;margin:0;line-height:1.15;text-wrap:balance}
+h1,h2,h3,h4{margin:0;line-height:1.2;font-weight:700;text-wrap:balance}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-weight:600}
-button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.mixed{unicode-bidi:plaintext;white-space:pre-wrap}
+button{cursor:pointer;border:0;background:none;min-height:44px;border-radius:14px;padding:0 16px;font-weight:600}
+:focus-visible{outline:3px solid var(--pri);outline-offset:2px}
+.mixed{unicode-bidi:plaintext}
+.btn{background:var(--sf2)}.btn.pri{background:var(--pri);color:var(--on-pri)}.btn.ghost{background:transparent;color:var(--mute)}
+.btn:disabled{opacity:.55;cursor:wait}
+.field{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--line);background:var(--sf);padding:0 14px;font-size:16px}
+.dot{width:8px;height:8px;border-radius:50%;flex:none;display:inline-block}
+[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
 <style>
-.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px max(5vw,16px);border-bottom:1px solid var(--line)}
-.logo{display:flex;align-items:center;gap:10px}
-.logo b{font-family:"Readex Pro";font-size:22px}
-.logo i{width:34px;height:34px;border-radius:10px;background:var(--co);display:grid;place-items:center}
-#status{font-size:13px;color:var(--mute)}
-.wrap{max-width:1240px;margin:0 auto;padding:20px max(4vw,16px) 60px;display:grid;gap:24px}
-@media(min-width:900px){.wrap{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}.rec{position:sticky;top:16px}}
+.top{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);padding:calc(env(safe-area-inset-top) + 12px) 16px 10px}
+.in{max-width:760px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:10px}
+.bar h1{font-size:26px;flex:1}
+.bar small{display:block;font-size:13px;font-weight:500;color:var(--mute)}
+.ico{width:44px;height:44px;padding:0;display:grid;place-items:center;border-radius:14px;background:var(--sf);box-shadow:var(--sh)}
+.ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.srch{position:relative;margin-top:12px}
+.srch svg{position:absolute;inset-inline-start:14px;top:50%;translate:0 -50%;width:18px;height:18px;stroke:var(--mute);fill:none;stroke-width:2}
+.srch input{padding-inline-start:42px;border:0;box-shadow:var(--sh)}
+#smart{position:absolute;inset-inline-end:6px;top:6px;min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:12px 0 2px;margin-inline:-16px;padding-inline:16px}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:0 14px;border-radius:99px;background:var(--sf);box-shadow:var(--sh);font-weight:500;font-size:15px;white-space:nowrap}
+.chip i{font-style:normal;color:var(--mute);font-size:13px}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.chip[aria-pressed=true] i{color:inherit;opacity:.7}
+.subs .chip{min-height:32px;font-size:14px;box-shadow:none;background:var(--sf2)}
+.subs .chip[aria-pressed=true]{background:var(--pri-s);color:var(--pri)}
+.subs form{flex:none}
+.subs input{width:130px;min-height:32px;border-radius:99px;border:1px dashed var(--line);background:transparent;padding:0 12px;font-size:14px}
 </style>
-<header class="top">
-  <div class="logo"><i><svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0" stroke="#fff" stroke-width="2" fill="none"/><rect x="11" y="18" width="2" height="4"/></svg></i><b>دردشة</b></div>
-  <span id="status">بيجهّز…</span>
-</header>
-
-<main class="wrap">
+<header class="top"><div class="in">
+  <div class="bar">
+    <h1>دردشة<small id="count">نوتس بصوتك</small></h1>
+    <button class="ico" id="openSet" aria-label="الإعدادات"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="srch"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="q" class="field" type="search" placeholder="دوّر في النوتس…" aria-label="بحث"><button id="smart" class="btn pri" hidden>بالمعنى ✦</button></div>
+  <div class="chips" id="cats" role="toolbar" aria-label="الأقسام"></div>
+  <div class="chips subs" id="subs" role="toolbar" aria-label="الأقسام الفرعية" hidden></div>
+</div></header>
 
 <style>
-.rec{background:var(--co);color:#fff;border-radius:24px;padding:22px;display:grid;gap:16px;box-shadow:0 18px 40px -20px #1f3cff99}
-.rec h1{font-size:clamp(26px,4vw,34px)}
-.rec p.sub{margin:4px 0 0;opacity:.85;font-size:15px}
-.stage{display:flex;align-items:center;gap:18px}
-#mic{width:96px;height:96px;flex:none;border-radius:50%;border:0;background:#fff;display:grid;place-items:center;box-shadow:0 0 0 8px #ffffff26;padding:0}
-#mic svg{fill:var(--co)}
-#mic.on{background:var(--acc);animation:pulse 1.4s ease-out infinite}
-#mic.on svg{fill:#fff}
-#mic path{stroke:var(--co)}#mic.on path{stroke:#fff}
-@keyframes pulse{0%{box-shadow:0 0 0 0 #ff5a3caa}100%{box-shadow:0 0 0 22px #ff5a3c00}}
-.meta{display:grid;gap:4px}
-#clock{font-family:"Readex Pro";font-size:30px;font-variant-numeric:tabular-nums;direction:ltr;text-align:right}
-#hint{font-size:14px;opacity:.9}
-.paper{background:#fff;color:#11142a;border-radius:16px;padding:12px}
-#raw{width:100%;min-height:150px;border:0;resize:vertical;background:transparent;font-size:16px;line-height:1.7;unicode-bidi:plaintext}
-#raw:focus-visible{outline:none}
-#partial{color:#7a7fa0;font-size:15px;min-height:0;unicode-bidi:plaintext}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
-#go{background:var(--acc);border:0;color:#fff;flex:1 1 180px;font-size:17px}
-#go:disabled{opacity:.6;cursor:wait}
-#clear{background:#ffffff1f;border-color:#ffffff40;color:#fff}
-.dict{background:#ffffff14;border-radius:14px;padding:4px 12px}
-.dict summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600}
-.dict p{margin:0 0 8px;font-size:14px;opacity:.9}
-.dict input{flex:1 1 160px;min-height:44px;border-radius:10px;border:0;padding:0 12px;color:#11142a;background:#fff;font-size:16px}
-.dict button{background:#fff;color:var(--co);border:0}
-.chips{display:flex;flex-wrap:wrap;gap:6px;padding:10px 0}
-.chip{display:inline-flex;align-items:center;gap:4px;background:#ffffff26;border-radius:99px;padding:2px 4px 2px 10px;font-size:14px;direction:ltr;unicode-bidi:plaintext}
-.chip button{min-height:28px;width:28px;padding:0;border:0;background:transparent;color:#fff;border-radius:50%}
-#msg{font-size:14px;background:#ffffff1f;border-radius:10px;padding:8px 12px}
-#msg:empty{display:none}
-</style>
-<section class="rec" aria-label="المسجّل">
-  <div>
-    <h1>قول اللي في دماغك</h1>
-    <p class="sub">اتكلم مصري عادي وخلّط إنجليزي براحتك، وأنا هكتبهالك نوت مترتبة.</p>
-  </div>
-  <div class="stage">
-    <button id="mic" aria-label="ابدأ التسجيل" disabled><svg width="40" height="40" viewBox="0 0 24 24"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0" stroke-width="2" fill="none"/><rect x="11" y="18" width="2" height="4"/></svg></button>
-    <div class="meta"><div id="clock">00:00</div><div id="hint">بيجهّز الميكروفون…</div></div>
-  </div>
-  <div class="paper">
-    <textarea id="raw" placeholder="الكلام هيظهر هنا وانت بتتكلم… أو اكتب/الصق تفريغ وأنا أنضّفه" aria-label="النص الخام"></textarea>
-    <div id="partial"></div>
-  </div>
-  <div class="row">
-    <button id="go">حوّلها لنوت ✦</button>
-    <button id="clear">امسح</button>
-    <button id="retry" hidden style="background:#fff;color:var(--co);border:0">جرّب التفريغ تاني</button>
-  </div>
-  <div id="msg" role="status"></div>
-  <details class="dict">
-    <summary>القاموس الشخصي (<span id="dn">0</span>)</summary>
-    <p>أسماء ومصطلحات بتقولها كتير، عشان تتكتب صح دايمًا. مثلًا: Sprint، Paracetamol، اسم مديرك.</p>
-    <form id="df" class="row"><input id="dw" placeholder="ضيف كلمة" autocomplete="off"><button>ضيف</button></form>
-    <div class="chips" id="dl"></div>
-  </details>
-  <details class="dict">
-    <summary>الإعدادات والنسخ الاحتياطي</summary>
-    <p><b>مفتاح Gemini (مجاني):</b> بيخلّي المايك يسجّل ويفرّغ بدقة في المصري على أي موبايل، وبيعمل التنضيف كمان. خده من aistudio.google.com ← Get API key.</p>
-    <p><b>مفتاح Claude (اختياري):</b> لو حطيته، التنضيف والترتيب هيبقوا بـ Claude.</p>
-    <p>المفاتيح بتتحفظ على جهازك بس — متحطهاش أبدًا جوه الكود اللي على GitHub.</p>
-    <form id="kf" class="row"><input id="gkey" type="password" placeholder="مفتاح Gemini: AIza..." autocomplete="off" dir="ltr" aria-label="مفتاح Gemini"><input id="gmodel" placeholder="gemini-3.8-flash" autocomplete="off" dir="ltr" aria-label="موديل Gemini" style="flex:0 1 170px"><input id="key" type="password" placeholder="مفتاح Claude (اختياري): sk-ant-..." autocomplete="off" dir="ltr" aria-label="مفتاح API">
-      <select id="model" aria-label="الموديل" style="min-height:44px;border-radius:10px;border:0;padding:0 8px;color:#11142a;background:#fff"><option value="claude-sonnet-5-5">Sonnet (أدق)</option><option value="claude-haiku-5-5">Haiku (أرخص وأسرع)</option></select>
-      <button>حفظ</button></form>
-    <p style="margin-top:12px">النوتس متخزنة في المتصفح ده بس، فخد نسخة احتياطية كل فترة.</p>
-    <div class="row" style="padding-bottom:12px"><button type="button" id="exp">تنزيل نسخة احتياطية</button>
-      <label class="imp" style="display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:#ffffff26;font-weight:600;cursor:pointer">رجّع نسخة<input id="imp" type="file" accept="application/json,.json" hidden></label></div>
-  </details>
-</section>
-
-<style>
-.notes{display:grid;gap:14px}
-.nh{display:flex;align-items:end;justify-content:space-between;gap:10px}
-.nh h2{font-size:26px}
-.nh span{color:var(--mute);font-size:14px}
-.search{display:flex;gap:8px;flex-wrap:wrap}
-#q{flex:1 1 200px;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);padding:0 14px;font-size:16px}
-#smart{background:var(--co);border-color:var(--co);color:#fff}
-#smart[hidden]{display:none}
-.cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
-.cats button{flex:none;min-height:38px;border-radius:99px;font-weight:500;font-size:15px}
-.cats button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-#smartbar{font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center}
+main{padding:8px 16px calc(140px + env(safe-area-inset-bottom))}
+#smartbar{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mute);margin:8px 0}
 #smartbar button{min-height:32px;font-size:13px;padding:0 10px}
-.list{display:grid;gap:10px}
-.card{display:grid;gap:6px;text-align:start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;min-height:0;font-weight:400;width:100%}
-.card:hover{border-color:var(--co)}
-.ct{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
-.ct h3{font-size:18px}
-.ct time{font-size:13px;color:var(--mute);white-space:nowrap}
+.day{font-size:13px;font-weight:600;color:var(--mute);margin:18px 4px 8px}
+.card{display:grid;gap:6px;width:100%;text-align:start;background:var(--sf);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;box-shadow:var(--sh);font-weight:400;min-height:0;transition:transform .15s}
+.card:active{transform:scale(.985)}
+.crumb{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--mute)}
+.crumb time{margin-inline-start:auto;white-space:nowrap}
+.card h3{font-size:17px}
 .card p{margin:0;color:var(--mute);font-size:15px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.tagrow{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
-.tag{background:light-dark(#e6e9ff,#1d2450);color:light-dark(#1f3cff,#aeb9ff);border-radius:99px;padding:1px 10px}
-.tag.t{background:light-dark(#ffe6e0,#3a1a14);color:light-dark(#c2361a,#ffad9b)}
-.empty{border:2px dashed var(--line);border-radius:18px;padding:28px 20px;text-align:center;color:var(--mute)}
-.empty b{display:block;color:var(--ink);font-family:"Readex Pro";font-size:19px;margin-bottom:6px}
-.empty q{display:block;margin-top:10px;font-style:normal;unicode-bidi:plaintext}
+.meta{display:flex;gap:6px;flex-wrap:wrap;font-size:13px}
+.badge{background:var(--sf2);border-radius:8px;padding:1px 8px;color:var(--mute)}
+.badge.t{background:color-mix(in srgb,var(--rec) 12%,transparent);color:var(--rec)}
+.empty{text-align:center;color:var(--mute);padding:56px 20px}
+.empty .art{width:96px;height:96px;margin:0 auto 16px;border-radius:30px;background:var(--pri-s);display:grid;place-items:center}
+.empty b{display:block;color:var(--ink);font-size:19px;margin-bottom:6px}
+.empty q{display:block;margin-top:12px;font-style:normal;background:var(--sf);border-radius:14px;padding:10px 14px;box-shadow:var(--sh)}
+.fabs{position:fixed;inset-inline:0;bottom:calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:14px;z-index:6;pointer-events:none}
+.fabs button{pointer-events:auto;display:grid;place-items:center;padding:0;border-radius:50%}
+#fab{width:72px;height:72px;background:var(--pri);color:#fff;box-shadow:0 10px 30px -6px color-mix(in srgb,var(--pri) 70%,transparent)}
+#fab.on{background:var(--rec);animation:pulse 1.4s ease-out infinite}
+#pen{width:52px;height:52px;background:var(--sf);box-shadow:var(--sh)}
+.fabs svg{width:28px;height:28px;fill:currentColor}
+#pen svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9}
+@keyframes pulse{0%{box-shadow:0 0 0 0 #ff4757aa}100%{box-shadow:0 0 0 20px #ff475700}}
 </style>
-<section class="notes" aria-label="النوتس">
-  <div class="nh"><h2>النوتس بتاعتك</h2><span id="count"></span></div>
-  <div class="search">
-    <input id="q" type="search" placeholder="دوّر في النوتس…" aria-label="بحث">
-    <button id="smart" hidden>دوّر بالمعنى ✦</button>
-  </div>
+<main class="in">
   <div id="smartbar" hidden></div>
-  <div class="cats" id="cats"></div>
-  <div class="list" id="list"></div>
-</section>
+  <div id="list"></div>
 </main>
+<div class="fabs">
+  <button id="pen" aria-label="اكتب نوت"><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/></svg></button>
+  <button id="fab" aria-label="سجّل نوت بصوتك"><svg viewBox="0 0 24 24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0" stroke="currentColor" stroke-width="1.8" fill="none"/><rect x="11.1" y="17.5" width="1.8" height="4" rx=".9"/></svg></button>
+</div>
 
 <style>
-#sheet{position:fixed;inset:0;background:#0008;display:flex;align-items:flex-end;justify-content:center;z-index:9;padding:0}
-#sheet[hidden]{display:none}
-.pane{background:var(--bg);width:min(760px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px max(4vw,16px) 28px;display:grid;gap:14px}
-@media(min-width:760px){#sheet{align-items:center;padding:24px}.pane{border-radius:22px}}
-#st{font-family:"Readex Pro";font-size:24px;font-weight:700;border:0;border-bottom:2px solid var(--line);background:transparent;width:100%;padding:4px 0;unicode-bidi:plaintext}
-.pmeta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;color:var(--mute);font-size:14px}
-#sc{min-height:40px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 10px;font-size:15px}
-.tabs{display:flex;gap:6px;background:var(--card);border-radius:12px;padding:4px;width:max-content;max-width:100%}
-.tabs button{border:0;background:transparent;min-height:38px}
-.tabs button[aria-selected=true]{background:var(--bg);box-shadow:0 1px 4px #0002}
-#body{font-size:17px;line-height:1.8;border-radius:14px;padding:14px;background:var(--card);margin:0}
-#body[contenteditable=true]{outline:2px solid var(--co)}
-.blk h4{margin:0 0 6px;font-family:"Readex Pro";font-size:16px}
-.blk ul{margin:0;padding-inline-start:20px}
-.blk li{unicode-bidi:plaintext}
-.task{display:flex;gap:10px;align-items:flex-start;padding:6px 0}
-.task input{width:22px;height:22px;margin-top:4px;accent-color:var(--ok);flex:none}
-.task.done span{text-decoration:line-through;color:var(--mute)}
-.task small{color:var(--acc);margin-inline-start:6px;white-space:nowrap}
-.acts{display:flex;gap:8px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:14px}
-.acts .dz{margin-inline-start:auto;color:#d33}
-.acts .dz.sure{background:#d33;color:#fff;border-color:#d33}
-#toast{position:fixed;bottom:18px;inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--ink);color:var(--bg);border-radius:14px;padding:6px 8px 6px 16px;display:flex;gap:10px;align-items:center;z-index:10}
-#toast[hidden]{display:none}
-#toast button{background:transparent;border:0;color:var(--acc)}
+.sheet{position:fixed;inset:0;z-index:20;display:flex;align-items:flex-end;justify-content:center;background:rgb(8 10 20/.45);opacity:0;pointer-events:none;transition:opacity .2s}
+.sheet.open{opacity:1;pointer-events:auto}
+.pane{background:var(--bg);width:min(760px,100%);max-height:92dvh;overflow:auto;border-radius:28px 28px 0 0;padding:10px 18px calc(24px + env(safe-area-inset-bottom));display:grid;gap:14px;translate:0 40px;transition:translate .25s ease}
+.sheet.open .pane{translate:0 0}
+.pane::before{content:"";width:40px;height:5px;border-radius:9px;background:var(--line);justify-self:center}
+@media(min-width:800px){.sheet{align-items:center}.pane{border-radius:28px;max-height:86dvh}}
+.ph{display:flex;align-items:center;gap:10px}.ph h2{font-size:20px;flex:1}
+.box{background:var(--sf);border-radius:var(--r);padding:14px;box-shadow:var(--sh)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row>.grow{flex:1 1 160px}
+/* recorder */
+.stage{display:flex;align-items:center;gap:16px}
+#recbtn{width:64px;height:64px;padding:0;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;flex:none}
+#recbtn.on{background:var(--rec);animation:pulse 1.4s ease-out infinite}
+#recbtn svg{width:26px;height:26px;fill:currentColor}
+#clock{font-size:30px;font-weight:700;font-variant-numeric:tabular-nums;direction:ltr;text-align:right;line-height:1.1}
+#hint{font-size:14px;color:var(--mute)}
+#raw{width:100%;min-height:160px;border:0;resize:vertical;background:transparent;font-size:17px;line-height:1.75;unicode-bidi:plaintext;padding:0}
+#raw:focus-visible{outline:none}
+#partial{color:var(--mute);font-size:15px}
+#msg{font-size:14px;background:var(--pri-s);color:var(--pri);border-radius:12px;padding:8px 12px}
+#msg:empty{display:none}
+#go{flex:1 1 200px;min-height:52px;font-size:17px}
 </style>
-<div id="sheet" hidden><div class="pane" role="dialog" aria-modal="true" aria-label="النوت">
-  <input id="st" aria-label="العنوان">
-  <div class="pmeta"><select id="sc" aria-label="التصنيف"></select><span id="sd"></span></div>
-  <div class="tabs" role="tablist"><button role="tab" data-v="clean" aria-selected="true">النص المنضّف</button><button role="tab" data-v="raw" aria-selected="false">الكلام الأصلي</button></div>
-  <div id="body" class="mixed"></div>
-  <div class="blk" id="sum"></div>
-  <div class="blk" id="tasks"></div>
-  <div class="tagrow" id="stags"></div>
-  <div class="acts">
-    <button id="copy">نسخ</button><button id="edit">تعديل</button><button id="close">قفل</button><button id="del" class="dz">حذف</button>
+<div class="sheet" id="recS"><div class="pane" role="dialog" aria-modal="true" aria-label="نوت جديدة">
+  <div class="stage">
+    <button id="recbtn" aria-label="ابدأ التسجيل"><svg viewBox="0 0 24 24"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0" stroke="currentColor" stroke-width="1.8" fill="none"/><rect x="11.1" y="17.5" width="1.8" height="4" rx=".9"/></svg></button>
+    <div><div id="clock">00:00</div><div id="hint">دوس على المايك واتكلم</div></div>
+  </div>
+  <div class="box"><textarea id="raw" placeholder="الكلام هيظهر هنا… أو اكتب نوتك بإيدك" aria-label="النص"></textarea><div id="partial" class="mixed"></div></div>
+  <div id="msg" role="status"></div>
+  <div class="row">
+    <button id="go" class="btn pri">احفظ كنوت ✦</button>
+    <button id="retry" class="btn" hidden>جرّب التفريغ تاني</button>
+    <button id="clear" class="btn">امسح</button>
+    <button id="recClose" class="btn ghost">قفل</button>
   </div>
 </div></div>
+
+<style>
+#st{font-size:22px;font-weight:700;border:0;background:transparent;width:100%;padding:4px 0;unicode-bidi:plaintext}
+.sel{min-height:40px;border-radius:12px;border:0;background:var(--sf);box-shadow:var(--sh);padding:0 10px;font-size:15px;max-width:100%}
+#newsub{width:150px;min-height:40px}
+.seg{display:flex;background:var(--sf2);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:38px;border-radius:10px;font-size:15px;font-weight:500;color:var(--mute)}
+.seg button[aria-selected=true]{background:var(--sf);color:var(--ink);box-shadow:var(--sh)}
+#body{font-size:17px;line-height:1.85;white-space:pre-wrap;unicode-bidi:plaintext;min-height:60px}
+#body[contenteditable=true]{outline:2px solid var(--pri)}
+.blk h4{font-size:15px;margin-bottom:6px;color:var(--mute);font-weight:600}
+.blk ul{margin:0;padding-inline-start:20px}.blk li{unicode-bidi:plaintext;margin:2px 0}
+.task{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line)}
+.task:last-of-type{border-bottom:0}
+.task input{width:22px;height:22px;margin-top:3px;accent-color:var(--ok);flex:none}
+.task span{flex:1}
+.task.done span{text-decoration:line-through;color:var(--mute)}
+.task small{color:var(--rec);margin-inline-start:6px;white-space:nowrap}
+.task .x{min-height:28px;width:28px;padding:0;color:var(--mute)}
+#addt input{min-height:42px}
+.tags{display:flex;gap:6px;flex-wrap:wrap}.tags span{font-size:13px;color:var(--pri);background:var(--pri-s);border-radius:8px;padding:1px 9px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .dz{margin-inline-start:auto;color:var(--rec)}
+.acts .dz.sure{background:var(--rec);color:#fff}
+</style>
+<div class="sheet" id="noteS"><div class="pane" role="dialog" aria-modal="true" aria-label="النوت">
+  <input id="st" aria-label="العنوان">
+  <div class="row">
+    <select id="sc" class="sel" aria-label="القسم"></select>
+    <select id="ss" class="sel" aria-label="القسم الفرعي"></select>
+    <form id="nsf" hidden><input id="newsub" class="field" placeholder="اسم القسم الفرعي"></form>
+    <span id="sd" style="font-size:13px;color:var(--mute)"></span>
+  </div>
+  <div class="seg" role="tablist"><button role="tab" data-v="clean" aria-selected="true">النوت</button><button role="tab" data-v="raw" aria-selected="false">الكلام الأصلي</button></div>
+  <div class="box"><div id="body"></div></div>
+  <div class="box blk" id="sum"></div>
+  <div class="box blk"><h4>المهام</h4><div id="tasks"></div><form id="addt" class="row" style="margin-top:8px"><input class="field grow" placeholder="+ ضيف مهمة"></form></div>
+  <div class="tags" id="stags"></div>
+  <div class="acts">
+    <button id="copy" class="btn">نسخ</button><button id="edit" class="btn">تعديل</button><button id="closeN" class="btn ghost">قفل</button><button id="del" class="btn dz">حذف</button>
+  </div>
+</div></div>
+
+<style>
+.sec h3{font-size:16px;margin-bottom:4px}
+.sec p{margin:0 0 10px;color:var(--mute);font-size:14px}
+.cat{padding:12px 0;border-bottom:1px solid var(--line)}
+.cat:last-child{border-bottom:0}
+.cath{display:flex;align-items:center;gap:8px}
+.cath b{flex:1}.cath i{font-style:normal;color:var(--mute);font-size:13px}
+.pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;padding-inline-start:16px}
+.pill{display:inline-flex;align-items:center;gap:2px;background:var(--sf2);border-radius:99px;padding:0 4px 0 12px;font-size:14px;min-height:32px}
+.pill button,.cath button{min-height:30px;width:30px;padding:0;border-radius:50%;color:var(--mute)}
+.pill button.sure,.cath button.sure{background:var(--rec);color:#fff;width:auto;padding:0 10px;border-radius:99px;font-size:12px}
+.pills input{width:140px;min-height:32px;border-radius:99px;border:1px dashed var(--line);background:transparent;padding:0 12px;font-size:14px}
+.dict{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.dict .pill{direction:ltr;unicode-bidi:plaintext}
+</style>
+<div class="sheet" id="setS"><div class="pane" role="dialog" aria-modal="true" aria-label="الإعدادات">
+  <div class="ph"><h2>الإعدادات</h2><button id="closeS" class="btn ghost">تم</button></div>
+  <div class="box sec"><h3>الأقسام والأقسام الفرعية</h3><p>رتّب نوتسك زي ما تحب. الذكاء الاصطناعي بيختار القسم والقسم الفرعي لوحده من هنا.</p>
+    <div id="cm"></div>
+    <form id="addc" class="row" style="margin-top:10px"><input class="field grow" placeholder="قسم رئيسي جديد"><button class="btn pri">ضيف</button></form></div>
+  <div class="box sec"><h3>القاموس الشخصي</h3><p>أسماء ومصطلحات بتقولها كتير عشان تتكتب صح دايمًا (Sprint، Paracetamol، اسم مديرك).</p>
+    <form id="df" class="row"><input id="dw" class="field grow" placeholder="ضيف كلمة" autocomplete="off"><button class="btn pri">ضيف</button></form>
+    <div class="dict" id="dl"></div></div>
+  <div class="box sec"><h3>الذكاء الاصطناعي</h3>
+    <p><b>Gemini (مجاني):</b> بيسجّل ويفرّغ المصري بدقة على أي موبايل، وبينضّف كمان. خده من aistudio.google.com ← Get API key.</p>
+    <p><b>Claude (اختياري):</b> لو حطيته، التنضيف والترتيب هيبقوا بـ Claude.</p>
+    <form id="kf" style="display:grid;gap:8px">
+      <input id="gkey" class="field" type="password" placeholder="مفتاح Gemini: AIza..." autocomplete="off" dir="ltr">
+      <input id="gmodel" class="field" placeholder="gemini-3.8-flash" autocomplete="off" dir="ltr" aria-label="موديل Gemini">
+      <input id="key" class="field" type="password" placeholder="مفتاح Claude (اختياري): sk-ant-..." autocomplete="off" dir="ltr">
+      <select id="model" class="field" aria-label="موديل Claude"><option value="claude-sonnet-5-5">Claude Sonnet (أدق)</option><option value="claude-haiku-5-5">Claude Haiku (أرخص وأسرع)</option></select>
+      <button class="btn pri">حفظ المفاتيح</button>
+      <p style="margin:0">المفاتيح بتتحفظ على جهازك بس — متحطهاش أبدًا جوه الكود اللي على GitHub.</p>
+    </form></div>
+  <div class="box sec"><h3>نسخة احتياطية</h3><p>النوتس متخزنة في المتصفح ده بس، فخد نسخة كل فترة.</p>
+    <div class="row"><button id="exp" class="btn">تنزيل نسخة</button>
+      <label class="btn" style="display:inline-flex;align-items:center;min-height:44px;border-radius:14px;padding:0 16px;font-weight:600;cursor:pointer">رجّع نسخة<input id="imp" type="file" accept="application/json,.json" hidden></label></div></div>
+</div></div>
+
+<style>
+#toast{position:fixed;bottom:calc(108px + env(safe-area-inset-bottom));inset-inline:0;margin:auto;width:max-content;max-width:92vw;background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 6px 4px 16px;display:flex;gap:8px;align-items:center;z-index:30;box-shadow:var(--sh)}
+#toast button{color:var(--pri)}
+</style>
 <div id="toast" hidden><span id="tt"></span><button id="undo">تراجع</button></div>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const use=n=>{try{return window.claude&&window.claude.use?window.claude.use(n):Promise.resolve(null)}catch(e){return Promise.resolve(null)}};
-const CATS=['مهام','أفكار','مذاكرة','شغل','مشتريات','شخصي','عام'];
+const arr=v=>Array.isArray(v)?v:[];
 const LK='dardasha-notes-v1';
-let notes=[],dict=[],col=null,mode='pending',dic=null,sample=null;
-let filter='الكل',query='',smartIds=null,openId=null,view='clean',listening=false,finalText='',partial='',t0=0,tick=null,lastDel=null,toastT=null;
-const raw=$('#raw'),mic=$('#mic'),hint=$('#hint'),msg=$('#msg');
+const DEF=[{name:'مهام',subs:[]},{name:'أفكار',subs:[]},{name:'شغل',subs:['اجتماعات','مشاريع']},{name:'مذاكرة',subs:['محاضرات','مراجعة']},{name:'مشتريات',subs:[]},{name:'شخصي',subs:['صحة','فلوس']},{name:'عام',subs:[]}];
+const HUES=['#3b5bfd','#ff7a45','#12b886','#f59f00','#e64980','#7950f2','#15aabf','#868e96'];
+let notes=[],dict=[],cats=[],sample=null,dic=null;
+let filter='الكل',subf='الكل',query='',smartIds=null,openId=null,view='clean',listening=false,partial='',t0=0,tick=null,lastDel=null,toastT=null;
+const raw=$('#raw'),mic=$('#recbtn'),fab=$('#fab'),hint=$('#hint'),msg=$('#msg');
 
 /* ---------- storage ---------- */
-function loadLocal(){try{const v=JSON.parse(localStorage.getItem(LK)||'{}');notes=v.notes||[];dict=v.dict||[]}catch(e){notes=[];dict=[]}}
-function saveLocal(){try{localStorage.setItem(LK,JSON.stringify({notes,dict}))}catch(e){}}
-function useLocal(why){if(mode==='db')return;mode='local';loadLocal();$('#status').textContent=why;render();renderDict()}
-async function saveNote(n){const i=notes.findIndex(x=>x.id===n.id);if(i>=0)notes[i]=n;else notes.unshift(n);
-  if(mode==='db'){try{await col.doc(n.id).set(n)}catch(e){say('مقدرتش أحفظ دلوقتي، جرّب تاني.')}}else saveLocal();render()}
-async function dropNote(id){notes=notes.filter(x=>x.id!==id);if(mode==='db'){try{await col.doc(id).delete()}catch(e){}}else saveLocal();render()}
-async function saveDict(){if(mode==='db'){try{await col.doc('__settings').set({dict})}catch(e){}}else saveLocal();renderDict()}
+function load(){try{const v=JSON.parse(localStorage.getItem(LK)||'{}');notes=arr(v.notes);dict=arr(v.dict);cats=arr(v.cats).length?v.cats:JSON.parse(JSON.stringify(DEF))}catch(e){notes=[];dict=[];cats=JSON.parse(JSON.stringify(DEF))}
+  notes.forEach(n=>{let c=catOf(n.category);if(!c){c={name:n.category||'عام',subs:[]};cats.push(c);n.category=c.name}if(n.sub&&!c.subs.includes(n.sub))c.subs.push(n.sub)});
+  if(!catOf('عام'))cats.push({name:'عام',subs:[]})}
+function persist(){try{localStorage.setItem(LK,JSON.stringify({notes,dict,cats}))}catch(e){}}
+const catOf=name=>cats.find(c=>c.name===name);
+const hue=name=>HUES[Math.max(0,cats.findIndex(c=>c.name===name))%HUES.length];
+function ensureSub(cat,sub){const c=catOf(cat);if(c&&sub&&!c.subs.includes(sub))c.subs.push(sub)}
+function saveNote(n){const i=notes.findIndex(x=>x.id===n.id);if(i>=0)notes[i]=n;else notes.unshift(n);persist();render()}
+function dropNote(id){notes=notes.filter(x=>x.id!==id);persist();render()}
 
-mode='local';loadLocal();$('#status').textContent='النوتس محفوظة على الجهاز ده';
+/* ---------- sheets ---------- */
+let lastFocus=null;
+function show(id,on){const s=$('#'+id);if(on){lastFocus=document.activeElement;s.classList.add('open');document.body.style.overflow='hidden'}
+  else{s.classList.remove('open');if(!document.querySelector('.sheet.open'))document.body.style.overflow='';try{lastFocus&&lastFocus.focus({preventScroll:true})}catch(_){}}}
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s)closeAny(s.id)}));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){const s=document.querySelector('.sheet.open:last-of-type')||document.querySelector('.sheet.open');if(s)closeAny(s.id)}});
+function closeAny(id){if(id==='noteS')closeNote();else if(id==='recS')closeRec();else show(id,false)}
 
 /* ---------- keys ---------- */
 const KK='dardasha-key',KM='dardasha-model',GK='dardasha-gkey',GM='dardasha-gmodel';
@@ -227,9 +274,8 @@ function say(t){msg.textContent=t}
 /* ---------- recording engines ---------- */
 let lastErr='',act=null,lastBlob=null;
 function setState(on){listening=on;updMic();if(!on&&lastErr)hint.textContent=lastErr}
-function addText(t){t=(t||'').trim();if(!t)return;raw.value=(raw.value.trim()?raw.value.trim()+' ':'')+t;finalText=raw.value}
+function addText(t){t=(t||'').trim();if(!t)return;raw.value=(raw.value.trim()?raw.value.trim()+' ':'')+t}
 
-/* A) record audio, Gemini transcribes (works on any phone) */
 const canRec=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&window.MediaRecorder);
 let mr=null,chunks=[],stream=null;
 const gem={async start(){
@@ -259,14 +305,13 @@ async function transcribe(blob){
 - متترجمش ومتلخصش ومتضيفش أي مقدمة. رجّع نص التفريغ بس.
 - لو مفيش كلام مفهوم رجّع سطر فاضي.
 ${dict.length?'كلمات ممكن تتقال واكتبها بالشكل ده: '+dict.join('، '):''}`},{inline_data:{mime_type:blob.type||'audio/webm',data:await b64(blob)}}]);
-    if(t){addText(t);hint.textContent='تمام ✓ كمّل تسجيل أو دوس «حوّلها لنوت»';lastBlob=null}
+    if(t){addText(t);hint.textContent='تمام ✓ كمّل تسجيل أو دوس «احفظ كنوت»';lastBlob=null}
     else hint.textContent='مسمعتش كلام واضح — جرّب تاني وقرّب الموبايل.';
   }catch(e){lastErr=e.code==='bad_key'?'مفتاح Gemini غلط — راجعه في الإعدادات.':e.code==='bad_model'?'اسم موديل Gemini غلط — راجعه في الإعدادات.':e.code==='rate_limited'?'Gemini مشغول — استنى دقيقة ودوس «جرّب التفريغ تاني».':'التفريغ فشل (اتأكد من النت) — دوس «جرّب التفريغ تاني».';
     hint.textContent=lastErr;$('#retry').hidden=!lastBlob}
   go.disabled=false}
 $('#retry').addEventListener('click',()=>{if(lastBlob)transcribe(lastBlob)});
 
-/* B) Chrome built-in speech recognition (no key needed) */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 const mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
 const ERR={'audio-capture':'مفيش ميكروفون شغال — اتأكد إن مفيش تطبيق تاني ماسك المايك.',
@@ -297,26 +342,31 @@ const sr={start(){lastErr='';want=true;fails=0;runSR();setState(true);return Pro
     let fin=false;const done=()=>{if(fin)return;fin=true;if(my===sess)srStopNow();res()};
     r.onend=done;try{r.stop()}catch(_){}setTimeout(done,800)})}};
 
-/* router */
 dic={start(){act=getG()&&canRec?gem:(SR?sr:null);if(!act)return Promise.reject({code:'none'});return act.start()},
      stop(){return act?act.stop():Promise.resolve()}};
-function micReady(){mic.disabled=!(SR||(canRec&&getG()));
-  if(listening)return;hint.textContent=mic.disabled?(canRec?'حط مفتاح Gemini في الإعدادات عشان المايك يشتغل، أو اكتب الكلام.':'المتصفح ده مش بيدعم التسجيل — افتح من Chrome.')
+const micOK=()=>!!(SR||(canRec&&getG()));
+function micReady(){mic.disabled=!micOK();
+  if(listening)return;hint.textContent=mic.disabled?(canRec?'حط مفتاح Gemini في الإعدادات عشان المايك يشتغل، أو اكتب بإيدك.':'المتصفح ده مش بيدعم التسجيل — افتح من Chrome.')
     :(getG()&&canRec?'دوس على المايك واتكلم (التفريغ بـ Gemini)':'دوس على المايك واتكلم')}
-function updMic(){mic.classList.toggle('on',listening);mic.setAttribute('aria-label',listening?'وقّف التسجيل':'ابدأ التسجيل');
+function updMic(){[mic,fab].forEach(b=>{b.classList.toggle('on',listening);b.setAttribute('aria-label',listening?'وقّف التسجيل':'ابدأ التسجيل')});
   if(listening)hint.textContent='بسمعك… دوس تاني عشان توقف';else if(!lastErr)micReady();
   clearInterval(tick);if(listening){t0=Date.now();$('#clock').textContent='00:00';tick=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500)}}
-micReady();
 let busyStop=false;
-mic.addEventListener('click',()=>{
+function toggleRec(){
   if(listening){if(busyStop)return;busyStop=true;dic.stop().catch(()=>{}).finally(()=>{busyStop=false});return}
+  if(!micOK()){micReady();return}
   say('');lastErr='';
   dic.start().catch(e=>{const c=(e&&(e.code||e.name||e.message))||String(e);setState(false);
     hint.textContent=/NotAllowed|not_granted|Permission/i.test(c)?'مفيش إذن للمايك: دوس على القفل جنب اللينك ← Permissions ← Microphone ← Allow.':/NotFound/i.test(c)?'مفيش ميكروفون متوصّل.':'المايك مااشتغلش: '+c});
-});
-$('#clear').addEventListener('click',()=>{raw.value='';finalText='';partial='';$('#partial').textContent='';say('')});
+}
+mic.addEventListener('click',toggleRec);
+fab.addEventListener('click',()=>{if(!$('#recS').classList.contains('open'))show('recS',true);toggleRec()});
+$('#pen').addEventListener('click',()=>{show('recS',true);setTimeout(()=>raw.focus(),250)});
+function closeRec(){if(listening)dic.stop().catch(()=>{});show('recS',false)}
+$('#recClose').addEventListener('click',closeRec);
+$('#clear').addEventListener('click',()=>{raw.value='';partial='';$('#partial').textContent='';say('')});
 
-/* ---------- AI processing (Claude, or Gemini if no Claude key) ---------- */
+/* ---------- AI ---------- */
 function makeSample(){const k=getK(),g=getG();if(!k&&!g)return null;
   const call=async input=>{
     if(!k)return gemini([{text:input}]);
@@ -332,30 +382,30 @@ $('#key').value=getK();$('#model').value=getM();$('#gkey').value=getG();$('#gmod
 $('#kf').addEventListener('submit',e=>{e.preventDefault();
   try{localStorage.setItem(KK,$('#key').value.trim());localStorage.setItem(KM,$('#model').value);localStorage.setItem(GK,$('#gkey').value.trim());localStorage.setItem(GM,$('#gmodel').value.trim()||'gemini-3.8-flash')}catch(_){}
   sample=makeSample();$('#smart').hidden=!sample||!query;micReady();
-  say(getG()?'اتحفظ ✓ المايك هيسجّل ويفرّغ بـ Gemini'+(getK()?' والتنضيف بـ Claude.':' والتنضيف كمان بـ Gemini.'):getK()?'اتحفظ ✓ التنضيف بـ Claude.':'اتشالت المفاتيح.')});
-$('#exp').addEventListener('click',()=>{const b=new Blob([JSON.stringify({notes,dict},null,2)],{type:'application/json'});const a=document.createElement('a');
-  a.href=URL.createObjectURL(b);a.download='dardasha-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
-$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());
-  const ids=new Set(notes.map(n=>n.id));(v.notes||[]).forEach(n=>{if(n&&n.id&&!ids.has(n.id))notes.push(n)});
-  (v.dict||[]).forEach(w=>{if(!dict.includes(w))dict.push(w)});saveLocal();render();renderDict();say('اترجعت النسخة الاحتياطية ✓')}catch(_){say('الملف ده مش نسخة احتياطية صالحة.')}e.target.value=''});
+  const b=e.submitter||$('#kf button');b.textContent='اتحفظ ✓';setTimeout(()=>b.textContent='حفظ المفاتيح',1600)});
+
 function prompt(text){
+  const tree=cats.map(c=>'- '+c.name+(c.subs.length?': '+c.subs.join('، '):'')).join('\n');
   return `انت مساعد بيحوّل تفريغ صوتي لنوت مكتوبة. التفريغ بالعامية المصرية وفيه كلمات ومصطلحات إنجليزي، وممكن يكون فيه أخطاء سمع.
 القواعد:
 1. اكتب بالعامية المصرية زي ما اتقالت بالظبط، متحوّلهاش لفصحى (هعمل، مش، إزاي، عايز تفضل كده).
-2. أي كلمة أو مصطلح إنجليزي اكتبه بحروف إنجليزي صح حتى لو التفريغ كتبه بحروف عربي (ميتنج ← meeting، ديدلاين ← deadline، الكلاينت ← الـ client، بريزنتيشن ← presentation).
+2. أي كلمة أو مصطلح إنجليزي اكتبه بحروف إنجليزي صح حتى لو التفريغ كتبه بحروف عربي (ميتنج ← meeting، ديدلاين ← deadline، الكلاينت ← الـ client).
 3. شيل الحشو (يعني، إممم، آآ، بص، أصل، طب) والتكرار والكلام اللي اتصحح، وحط علامات ترقيم وقسّم لفقرات لو الكلام طويل.
 4. صلّح الكلمات اللي واضح إنها اتسمعت غلط من السياق، لكن متضيفش أي معلومة مش موجودة.
 5. القاموس الشخصي — لو حاجة قريبة من الكلمات دي اتقالت اكتبها بالشكل ده بالظبط: ${dict.length?dict.join('، '):'(فاضي)'}
-6. category لازم تبقى واحدة من: ${CATS.join('، ')}.
-7. tasks: أي حاجة المتكلم ناوي أو محتاج يعملها، بصيغة أمر قصيرة. due = الميعاد زي ما اتقال (بكرة، الخميس، الساعة 5) أو "" لو مفيش.
+6. الأقسام الموجودة (قسم رئيسي: أقسامه الفرعية):
+${tree}
+category لازم تبقى واحد من الأقسام الرئيسية بالظبط. sub: اختار قسم فرعي من أقسام القسم ده لو مناسب. لو النوت واضح إنها عن موضوع محدد مالوش قسم فرعي، اقترح اسم قصير (كلمة أو اتنين). لو مش واضح خليه "".
+7. tasks: أي حاجة المتكلم ناوي أو محتاج يعملها، بصيغة أمر قصيرة. due = الميعاد زي ما اتقال (بكرة، الخميس، الساعة 5) أو "".
 رجّع JSON بس بالشكل ده:
-{"title":"عنوان قصير لحد 6 كلمات","category":"...","clean":"النص المنضّف كامل","summary":["نقطة","نقطة"],"tasks":[{"text":"...","due":""}],"tags":["كلمة","كلمة"]}
+{"title":"عنوان قصير لحد 6 كلمات","category":"...","sub":"...","clean":"النص المنضّف كامل","summary":["نقطة"],"tasks":[{"text":"...","due":""}],"tags":["كلمة"]}
 summary من 1 لـ 5 نقط. tags من 1 لـ 4.
 التفريغ:
 """${text}"""`}
-const arr=v=>Array.isArray(v)?v:[];
 function normalize(o,text){o=o&&typeof o==='object'?o:{};
-  return{title:String(o.title||'').trim()||text.split(/\s+/).slice(0,6).join(' '),category:CATS.includes(o.category)?o.category:'عام',
+  const category=catOf(o.category)?o.category:(filter!=='الكل'&&catOf(filter)?filter:'عام');
+  let sub=String(o.sub||'').trim().slice(0,30);if(!sub&&category===filter&&subf!=='الكل')sub=subf;
+  return{title:String(o.title||'').trim()||text.split(/\s+/).slice(0,6).join(' '),category,sub,
     clean:String(o.clean||'').trim()||text,summary:arr(o.summary).map(String).slice(0,6),
     tasks:arr(o.tasks).map(t=>({text:String(t&&t.text||t||''),due:String(t&&t.due||''),done:false})).filter(t=>t.text),
     tags:arr(o.tags).map(String).slice(0,5)}}
@@ -364,91 +414,136 @@ $('#go').addEventListener('click',async()=>{
   const text=(raw.value+(partial?' '+partial:'')).trim();
   if(!text){say('سجّل أو اكتب حاجة الأول.');return}
   const b=$('#go');b.disabled=true;b.textContent='بنضّف وبرتّب…';say('');
-  let n;
-  if(sample){try{n=normalize(await sample.json(prompt(text),{modelTier:'default'}),text)}
-    catch(e){n=normalize({},text);say(e&&e.code==='bad_key'?'المفتاح غلط — راجعه في الإعدادات. اتحفظ الكلام زي ما هو.':e&&e.code==='rate_limited'?'استنى شوية وجرّب تاني — اتحفظت بدون تنضيف.':'التنضيف مااشتغلش، اتحفظ الكلام زي ما هو.')}}
-  else{n=normalize({},text);say('حط مفتاح Gemini أو Claude في الإعدادات عشان التنضيف الذكي — اتحفظ الكلام زي ما هو.')}
+  let n,note='';
+  if(sample){try{n=normalize(await sample.json(prompt(text)),text)}
+    catch(e){n=normalize({},text);note=e&&e.code==='bad_key'?'المفتاح غلط — اتحفظت من غير تنضيف.':e&&e.code==='rate_limited'?'الخدمة مشغولة — اتحفظت من غير تنضيف.':'التنضيف مااشتغلش — اتحفظت زي ما هي.'}}
+  else{n=normalize({},text);note='اتحفظت من غير تنضيف — حط مفتاح Gemini في الإعدادات.'}
+  ensureSub(n.category,n.sub);
   n.id='n'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);n.raw=text;n.created=Date.now();
-  await saveNote(n);raw.value='';finalText='';partial='';$('#partial').textContent='';
-  b.disabled=false;b.textContent='حوّلها لنوت ✦';openNote(n.id);
+  saveNote(n);raw.value='';partial='';$('#partial').textContent='';say('');
+  b.disabled=false;b.textContent='احفظ كنوت ✦';show('recS',false);openNote(n.id);if(note)toast(note,false);
 });
 
-/* ---------- dictionary ---------- */
-$('#df').addEventListener('submit',e=>{e.preventDefault();const w=$('#dw').value.trim();if(!w||dict.includes(w))return;dict=[...dict,w];$('#dw').value='';saveDict()});
-function renderDict(){$('#dn').textContent=dict.length;
-  $('#dl').innerHTML=dict.map((w,i)=>`<span class="chip">${esc(w)}<button data-i="${i}" aria-label="شيل ${esc(w)}">×</button></span>`).join('')}
-$('#dl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dict=dict.filter((_,i)=>i!==+b.dataset.i);saveDict()});
-
-/* ---------- list ---------- */
-const fmt=t=>{try{return new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'short'})+' · '+new Date(t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})}catch(e){return''}};
+/* ---------- feed ---------- */
+const dkey=t=>{const d=new Date(t);return d.getFullYear()+'-'+d.getMonth()+'-'+d.getDate()};
+function dayLabel(t){const now=new Date(),y=new Date(now);y.setDate(now.getDate()-1);
+  if(dkey(t)===dkey(now))return'النهارده';if(dkey(t)===dkey(y))return'امبارح';
+  try{return new Date(t).toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}catch(e){return''}}
+const hm=t=>{try{return new Date(t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'})}catch(e){return''}};
 function render(){
-  const counts={};notes.forEach(n=>counts[n.category]=(counts[n.category]||0)+1);
-  $('#cats').innerHTML=['الكل',...CATS.filter(c=>counts[c])].map(c=>`<button aria-pressed="${c===filter}" data-c="${esc(c)}">${esc(c)}${c==='الكل'?'':' · '+counts[c]}</button>`).join('');
-  if(filter!=='الكل'&&!counts[filter])filter='الكل';
+  const cnt={},scnt={};notes.forEach(n=>{cnt[n.category]=(cnt[n.category]||0)+1;const k=n.category+'›'+(n.sub||'');scnt[k]=(scnt[k]||0)+1});
+  if(filter!=='الكل'&&!catOf(filter)){filter='الكل';subf='الكل'}
+  $('#cats').innerHTML=`<button class="chip" aria-pressed="${filter==='الكل'}" data-c="الكل">الكل <i>${notes.length}</i></button>`+
+    cats.map(c=>`<button class="chip" aria-pressed="${c.name===filter}" data-c="${esc(c.name)}"><span class="dot" style="background:${hue(c.name)}"></span>${esc(c.name)}${cnt[c.name]?` <i>${cnt[c.name]}</i>`:''}</button>`).join('');
+  const c=catOf(filter);$('#subs').hidden=!c;
+  if(c){if(subf!=='الكل'&&!c.subs.includes(subf))subf='الكل';
+    $('#subs').innerHTML=`<button class="chip" aria-pressed="${subf==='الكل'}" data-s="الكل">كل ${esc(c.name)}</button>`+
+      c.subs.map(s=>`<button class="chip" aria-pressed="${s===subf}" data-s="${esc(s)}">${esc(s)}${scnt[c.name+'›'+s]?` <i>${scnt[c.name+'›'+s]}</i>`:''}</button>`).join('')+
+      `<form id="qsub"><input placeholder="+ قسم فرعي" aria-label="قسم فرعي جديد في ${esc(c.name)}"></form>`}
+  $('#count').textContent=notes.length?notes.length+' نوت':'نوتس بصوتك';
   let list=[...notes].sort((a,b)=>(b.created||0)-(a.created||0));
   if(filter!=='الكل')list=list.filter(n=>n.category===filter);
+  if(c&&subf!=='الكل')list=list.filter(n=>n.sub===subf);
   if(smartIds){const pos=new Map(smartIds.map((id,i)=>[id,i]));list=list.filter(n=>pos.has(n.id)).sort((a,b)=>pos.get(a.id)-pos.get(b.id))}
-  else if(query){const q=query.toLowerCase();list=list.filter(n=>[n.title,n.clean,n.raw,...(n.tags||[])].join(' ').toLowerCase().includes(q))}
-  $('#count').textContent=notes.length?notes.length+' نوت':'';
-  if(mode==='pending'){$('#list').innerHTML='<div class="empty">بيحمّل النوتس…</div>';return}
-  if(!notes.length){$('#list').innerHTML='<div class="empty"><b>لسه مفيش نوتس</b>دوس على المايك وقول أي حاجة، زي:<q>«فكّرني أبعت الـ report للـ manager قبل الـ meeting بتاع الخميس»</q></div>';return}
-  if(!list.length){$('#list').innerHTML='<div class="empty"><b>مفيش نتايج</b>جرّب كلمة تانية'+(sample&&!smartIds?' أو «دوّر بالمعنى».':'.')+'</div>';return}
-  $('#list').innerHTML=list.map(n=>{const open=(n.tasks||[]).filter(t=>!t.done).length;
-    return`<button class="card" data-id="${esc(n.id)}"><div class="ct"><h3 class="mixed">${esc(n.title)}</h3><time>${esc(fmt(n.created))}</time></div>
-    <p class="mixed">${esc((n.clean||'').slice(0,180))}</p><div class="tagrow"><span class="tag">${esc(n.category)}</span>${open?`<span class="tag t">${open} مهام</span>`:''}${(n.tags||[]).slice(0,3).map(t=>`<span class="tag mixed">#${esc(t)}</span>`).join('')}</div></button>`}).join('');
+  else if(query){const q=query.toLowerCase();list=list.filter(n=>[n.title,n.clean,n.raw,n.category,n.sub,...(n.tags||[])].join(' ').toLowerCase().includes(q))}
+  const L=$('#list');
+  if(!notes.length){L.innerHTML=`<div class="empty"><div class="art"><svg width="44" height="44" viewBox="0 0 24 24" fill="var(--pri)"><rect x="8.5" y="2.5" width="7" height="12" rx="3.5"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0" stroke="var(--pri)" stroke-width="1.8" fill="none"/><rect x="11.1" y="17.5" width="1.8" height="4" rx=".9"/></svg></div><b>لسه مفيش نوتس</b>دوس على المايك اللي تحت وقول أي حاجة، زي:<q class="mixed">«فكّرني أبعت الـ report للـ manager قبل الـ meeting بتاع الخميس»</q></div>`;return}
+  if(!list.length){L.innerHTML=`<div class="empty"><b>مفيش نوتس هنا</b>${query?'جرّب كلمة تانية'+(sample&&!smartIds?' أو دوّر «بالمعنى».':'.'):'سجّل نوت وهي هتتحط هنا لوحدها.'}</div>`;return}
+  let last='',out='';
+  list.forEach(n=>{if(!smartIds){const d=dayLabel(n.created);if(d!==last){out+=`<div class="day">${esc(d)}</div>`;last=d}}
+    const open=(n.tasks||[]).filter(t=>!t.done).length;
+    out+=`<button class="card" data-id="${esc(n.id)}"><div class="crumb"><span class="dot" style="background:${hue(n.category)}"></span>${esc(n.category)}${n.sub?' › '+esc(n.sub):''}<time>${esc(hm(n.created))}</time></div>
+      <h3 class="mixed">${esc(n.title)}</h3><p class="mixed">${esc((n.clean||'').slice(0,200))}</p>
+      ${open||(n.tags||[]).length?`<div class="meta">${open?`<span class="badge t">${open} مهام</span>`:''}${(n.tags||[]).slice(0,3).map(t=>`<span class="badge mixed">#${esc(t)}</span>`).join('')}</div>`:''}</button>`});
+  L.innerHTML=out;
 }
-$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.c;render()});
+$('#cats').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;filter=b.dataset.c;subf='الكل';render()});
+$('#subs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;subf=b.dataset.s;render()});
+$('#subs').addEventListener('submit',e=>{e.preventDefault();const v=e.target.querySelector('input').value.trim().slice(0,30);if(!v)return;ensureSub(filter,v);subf=v;persist();render();renderCM()});
 $('#list').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)openNote(c.dataset.id)});
 $('#q').addEventListener('input',e=>{query=e.target.value.trim();smartIds=null;$('#smartbar').hidden=true;$('#smart').hidden=!sample||!query;render()});
 $('#smart').addEventListener('click',async()=>{
-  if(!sample||!query||!notes.length)return;const b=$('#smart');b.disabled=true;b.textContent='بدوّر…';
-  const brief=notes.slice(0,120).map(n=>({id:n.id,title:n.title,tags:n.tags,summary:(n.summary||[]).join(' | '),text:(n.clean||'').slice(0,220)}));
+  if(!sample||!query||!notes.length)return;const b=$('#smart');b.disabled=true;b.textContent='…';
+  const brief=notes.slice(0,120).map(n=>({id:n.id,title:n.title,section:n.category+(n.sub?' › '+n.sub:''),tags:n.tags,summary:(n.summary||[]).join(' | '),text:(n.clean||'').slice(0,220)}));
   try{const r=await sample.json(`عندك نوتس مستخدم (JSON تحت). رجّع الـ ids بتاعة النوتس اللي ليها علاقة بالمعنى بطلب البحث ده، مرتبة من الأقرب للأبعد، حتى لو الكلمات نفسها مش موجودة. لو مفيش، رجّع لستة فاضية.
 طلب البحث: "${query}"
 رجّع JSON بس: {"ids":["..."]}
 النوتس:
-${JSON.stringify(brief)}`,{modelTier:'quick'});
+${JSON.stringify(brief)}`);
     smartIds=arr(r&&r.ids).map(String).filter(id=>notes.some(n=>n.id===id));
-    $('#smartbar').hidden=false;$('#smartbar').innerHTML=`<span>نتايج البحث بالمعنى: ${smartIds.length}</span><button id="sx">رجّع البحث العادي</button>`;render();
+    $('#smartbar').hidden=false;$('#smartbar').innerHTML=`<span>نتايج البحث بالمعنى: ${smartIds.length}</span><button class="btn" id="sx">رجّع البحث العادي</button>`;render();
   }catch(e){$('#smartbar').hidden=false;$('#smartbar').textContent='البحث بالمعنى مااشتغلش دلوقتي.'}
-  b.disabled=false;b.textContent='دوّر بالمعنى ✦';
-});
+  b.disabled=false;b.textContent='بالمعنى ✦'});
 $('#smartbar').addEventListener('click',e=>{if(e.target.id==='sx'){smartIds=null;$('#smartbar').hidden=true;render()}});
 
 /* ---------- note sheet ---------- */
-$('#sc').innerHTML=CATS.map(c=>`<option>${esc(c)}</option>`).join('');
 const cur=()=>notes.find(n=>n.id===openId);
-function openNote(id){openId=id;view='clean';fill();$('#sheet').hidden=false;$('#st').focus({preventScroll:true})}
-function fill(){const n=cur();if(!n)return closeSheet();
-  $('#st').value=n.title;$('#sc').value=n.category;$('#sd').textContent=fmt(n.created);
-  document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
+function openNote(id){openId=id;view='clean';fill();show('noteS',true)}
+function fillSubs(n){const c=catOf(n.category)||{subs:[]};const subs=[...c.subs];if(n.sub&&!subs.includes(n.sub))subs.push(n.sub);
+  $('#ss').innerHTML=`<option value="">— بدون قسم فرعي —</option>`+subs.map(s=>`<option value="${esc(s)}">${esc(s)}</option>`).join('')+`<option value="__new">＋ قسم فرعي جديد…</option>`;
+  $('#ss').value=n.sub||'';$('#nsf').hidden=true}
+function fill(){const n=cur();if(!n)return closeNote();
+  $('#st').value=n.title;$('#sc').innerHTML=cats.map(c=>`<option>${esc(c.name)}</option>`).join('');$('#sc').value=n.category;fillSubs(n);
+  $('#sd').textContent=dayLabel(n.created)+' · '+hm(n.created);
+  document.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-selected',b.dataset.v===view));
   const bd=$('#body');bd.contentEditable='false';$('#edit').textContent='تعديل';bd.textContent=view==='clean'?n.clean:n.raw;
-  $('#sum').innerHTML=(n.summary||[]).length?`<h4>الملخص</h4><ul>${n.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:'';
-  $('#tasks').innerHTML=(n.tasks||[]).length?`<h4>المهام</h4>${n.tasks.map((t,i)=>`<label class="task ${t.done?'done':''}"><input type="checkbox" data-i="${i}" ${t.done?'checked':''}><span class="mixed">${esc(t.text)}${t.due?`<small>${esc(t.due)}</small>`:''}</span></label>`).join('')}`:'';
-  $('#stags').innerHTML=(n.tags||[]).map(t=>`<span class="tag mixed">#${esc(t)}</span>`).join('');
-  const d=$('#del');d.classList.remove('sure');d.textContent='حذف';}
-function closeSheet(){const bd=$('#body');if(bd.contentEditable==='true')commitEdit();$('#sheet').hidden=true;openId=null}
+  $('#sum').hidden=!(n.summary||[]).length;$('#sum').innerHTML=(n.summary||[]).length?`<h4>الملخص</h4><ul>${n.summary.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`:'';
+  $('#tasks').innerHTML=(n.tasks||[]).map((t,i)=>`<label class="task ${t.done?'done':''}"><input type="checkbox" data-i="${i}" ${t.done?'checked':''}><span class="mixed">${esc(t.text)}${t.due?`<small>${esc(t.due)}</small>`:''}</span><button type="button" class="x" data-x="${i}" aria-label="شيل المهمة">×</button></label>`).join('')||'<div style="color:var(--mute);font-size:14px">مفيش مهام.</div>';
+  $('#stags').innerHTML=(n.tags||[]).map(t=>`<span class="mixed">#${esc(t)}</span>`).join('');
+  const d=$('#del');d.classList.remove('sure');d.textContent='حذف'}
+function closeNote(){if($('#body').contentEditable==='true')commitEdit();show('noteS',false);openId=null}
 function commitEdit(){const n=cur();if(!n)return;const bd=$('#body');const v=bd.innerText.trim();bd.contentEditable='false';$('#edit').textContent='تعديل';
   if(v&&v!==(view==='clean'?n.clean:n.raw))saveNote({...n,[view]:v})}
-document.querySelector('.tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if($('#body').contentEditable==='true')commitEdit();view=b.dataset.v;fill()});
+document.querySelector('.seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if($('#body').contentEditable==='true')commitEdit();view=b.dataset.v;fill()});
 $('#st').addEventListener('change',e=>{const n=cur();const v=e.target.value.trim();if(n&&v&&v!==n.title)saveNote({...n,title:v})});
-$('#sc').addEventListener('change',e=>{const n=cur();if(n)saveNote({...n,category:e.target.value})});
+$('#sc').addEventListener('change',e=>{const n=cur();if(!n)return;const c=catOf(e.target.value);saveNote({...n,category:e.target.value,sub:c&&c.subs.includes(n.sub)?n.sub:''});fill()});
+$('#ss').addEventListener('change',e=>{const n=cur();if(!n)return;if(e.target.value==='__new'){$('#nsf').hidden=false;$('#newsub').value='';$('#newsub').focus();return}
+  saveNote({...n,sub:e.target.value})});
+$('#nsf').addEventListener('submit',e=>{e.preventDefault();const n=cur();const v=$('#newsub').value.trim().slice(0,30);if(!n||!v)return;ensureSub(n.category,v);saveNote({...n,sub:v});fill();renderCM()});
 $('#tasks').addEventListener('change',e=>{const n=cur();const i=+e.target.dataset.i;if(!n||isNaN(i))return;
-  const tasks=n.tasks.map((t,j)=>j===i?{...t,done:e.target.checked}:t);saveNote({...n,tasks}).then(fill)});
+  saveNote({...n,tasks:n.tasks.map((t,j)=>j===i?{...t,done:e.target.checked}:t)});fill()});
+$('#tasks').addEventListener('click',e=>{const b=e.target.closest('[data-x]');if(!b)return;e.preventDefault();const n=cur();if(!n)return;
+  saveNote({...n,tasks:n.tasks.filter((_,j)=>j!==+b.dataset.x)});fill()});
+$('#addt').addEventListener('submit',e=>{e.preventDefault();const n=cur();const inp=e.target.querySelector('input');const v=inp.value.trim();if(!n||!v)return;
+  saveNote({...n,tasks:[...(n.tasks||[]),{text:v,due:'',done:false}]});inp.value='';fill()});
 $('#edit').addEventListener('click',()=>{const bd=$('#body');if(bd.contentEditable==='true'){commitEdit();return}
   bd.contentEditable='true';bd.focus();$('#edit').textContent='حفظ التعديل'});
 $('#copy').addEventListener('click',()=>{const n=cur();if(!n)return;
-  const t=[n.title,'',n.clean,...(n.tasks&&n.tasks.length?['','المهام:',...n.tasks.map(x=>'- '+x.text+(x.due?' ('+x.due+')':''))]:[])].join('\n');
+  const t=[n.title,n.category+(n.sub?' › '+n.sub:''),'',n.clean,...(n.tasks&&n.tasks.length?['','المهام:',...n.tasks.map(x=>(x.done?'✓ ':'- ')+x.text+(x.due?' ('+x.due+')':''))]:[])].join('\n');
   navigator.clipboard.writeText(t).then(()=>{$('#copy').textContent='اتنسخ ✓';setTimeout(()=>$('#copy').textContent='نسخ',1500)}).catch(()=>{$('#copy').textContent='مقدرتش أنسخ'})});
 $('#del').addEventListener('click',()=>{const d=$('#del');if(!d.classList.contains('sure')){d.classList.add('sure');d.textContent='متأكد؟ احذف';return}
-  const n=cur();if(!n)return;lastDel=n;$('#sheet').hidden=true;openId=null;dropNote(n.id);toast('النوت اتحذفت')});
-$('#close').addEventListener('click',closeSheet);
-$('#sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
-function toast(t){$('#tt').textContent=t;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true;lastDel=null},6000)}
+  const n=cur();if(!n)return;lastDel=n;show('noteS',false);openId=null;dropNote(n.id);toast('النوت اتحذفت',true)});
+$('#closeN').addEventListener('click',closeNote);
+function toast(t,undo){$('#tt').textContent=t;$('#undo').hidden=!undo;$('#toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{$('#toast').hidden=true;lastDel=null},6000)}
 $('#undo').addEventListener('click',()=>{if(lastDel)saveNote(lastDel);lastDel=null;$('#toast').hidden=true});
 
-render();renderDict();
+/* ---------- settings: categories, dictionary, backup ---------- */
+$('#openSet').addEventListener('click',()=>{renderCM();renderDict();show('setS',true)});
+$('#closeS').addEventListener('click',()=>show('setS',false));
+function renderCM(){const cnt={};notes.forEach(n=>cnt[n.category]=(cnt[n.category]||0)+1);
+  $('#cm').innerHTML=cats.map((c,i)=>`<div class="cat"><div class="cath"><span class="dot" style="background:${hue(c.name)}"></span><b>${esc(c.name)}</b><i>${cnt[c.name]||0} نوت</i>${c.name==='عام'?'':`<button data-dc="${i}" aria-label="احذف قسم ${esc(c.name)}">×</button>`}</div>
+    <div class="pills">${c.subs.map((s,j)=>`<span class="pill">${esc(s)}<button data-ds="${i}:${j}" aria-label="احذف ${esc(s)}">×</button></span>`).join('')}<form data-as="${i}"><input placeholder="+ قسم فرعي" aria-label="قسم فرعي جديد في ${esc(c.name)}"></form></div></div>`).join('')}
+$('#cm').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(!b.classList.contains('sure')){b.classList.add('sure');b.textContent='احذف؟';return}
+  if(b.dataset.dc){const c=cats[+b.dataset.dc];if(!c)return;notes=notes.map(n=>n.category===c.name?{...n,category:'عام',sub:''}:n);cats=cats.filter(x=>x!==c);if(filter===c.name){filter='الكل';subf='الكل'}}
+  else if(b.dataset.ds){const[i,j]=b.dataset.ds.split(':').map(Number);const c=cats[i];if(!c)return;const s=c.subs[j];c.subs=c.subs.filter((_,k)=>k!==j);notes=notes.map(n=>n.category===c.name&&n.sub===s?{...n,sub:''}:n);if(subf===s)subf='الكل'}
+  persist();render();renderCM()});
+$('#cm').addEventListener('submit',e=>{e.preventDefault();const c=cats[+e.target.dataset.as];const v=e.target.querySelector('input').value.trim().slice(0,30);if(!c||!v)return;ensureSub(c.name,v);persist();render();renderCM();
+  const f=document.querySelector(`#cm form[data-as="${e.target.dataset.as}"] input`);if(f)f.focus()});
+$('#addc').addEventListener('submit',e=>{e.preventDefault();const inp=e.target.querySelector('input');const v=inp.value.trim().slice(0,24);if(!v||catOf(v)||v==='الكل')return;
+  const g=cats.findIndex(c=>c.name==='عام');cats.splice(g<0?cats.length:g,0,{name:v,subs:[]});inp.value='';persist();render();renderCM()});
+$('#df').addEventListener('submit',e=>{e.preventDefault();const w=$('#dw').value.trim();if(!w||dict.includes(w))return;dict=[...dict,w];$('#dw').value='';persist();renderDict()});
+function renderDict(){$('#dl').innerHTML=dict.map((w,i)=>`<span class="pill">${esc(w)}<button data-i="${i}" aria-label="شيل ${esc(w)}">×</button></span>`).join('')||'<span style="color:var(--mute);font-size:14px">لسه فاضي.</span>'}
+$('#dl').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;dict=dict.filter((_,i)=>i!==+b.dataset.i);persist();renderDict()});
+$('#exp').addEventListener('click',()=>{const b=new Blob([JSON.stringify({notes,dict,cats},null,2)],{type:'application/json'});const a=document.createElement('a');
+  a.href=URL.createObjectURL(b);a.download='dardasha-backup.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)});
+$('#imp').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const v=JSON.parse(await f.text());
+  const ids=new Set(notes.map(n=>n.id));arr(v.notes).forEach(n=>{if(n&&n.id&&!ids.has(n.id))notes.push(n)});
+  arr(v.dict).forEach(w=>{if(!dict.includes(w))dict.push(w)});
+  arr(v.cats).forEach(c=>{if(!c||!c.name)return;const m=catOf(c.name);if(!m)cats.push({name:c.name,subs:arr(c.subs)});else arr(c.subs).forEach(s=>ensureSub(c.name,s))});
+  persist();load();render();renderCM();renderDict();toast('اترجعت النسخة الاحتياطية ✓',false)}catch(_){toast('الملف ده مش نسخة احتياطية صالحة.',false)}e.target.value=''});
+
+load();render();micReady();$('#smart').hidden=true;
 }
 </script>
 </body>
